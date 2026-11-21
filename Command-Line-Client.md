@@ -1,0 +1,94 @@
+# Command Line Client
+
+`ph-xmlperm-cli` builds an executable JAR (`ph-xmlperm-cli-x.y.z-shaded.jar`, Java 21) that contains everything:
+XML Schema validation and XPath 3.1 with phoxtrot, Schematron with SchXslt2 or the ISO skeleton on phoxtrot (no
+Saxon), genericode code lists and the report writers.
+
+```
+java -jar ph-xmlperm-cli-x.y.z-shaded.jar <command> [options]
+```
+
+Every command first prints the headline `XMLPerm x.y.z` (to standard error for `mutators`, whose list is the
+result); it is left out in the examples of this wiki.
+
+## Commands
+
+| Command | Description |
+|---------|-------------|
+| `generate -o DIR FILE...` | Create the documents of all inputs in `DIR` (created if needed, existing files are overwritten) together with the [[Report]]. Inputs must have different base names |
+| `check FILE...` | Check the declarations and list them with their variant counts, without writing anything. With `--xsd` or `--sch` the documents are created in memory and validated |
+| `coverage --xsd FILE -o FILE FILE` | Write the input with the declarations that cover the checks of the XML Schema (see [[Schema Coverage]]) |
+| `mutators [NAME...]` | List all or the named mutators with their targets and parameters |
+| `help [COMMAND]` | Show the help of a command |
+| `generate-completion` | Create a bash/zsh completion script |
+
+## Options of `generate` and `check`
+
+| Option | Description |
+|--------|-------------|
+| `--resource-dir DIR` | A further folder from which declarations may read files, e.g. code lists (besides the folder of each input). May be repeated |
+| `--seed NUMBER` | The seed for random values. Overrides the `seed` of the document declaration (default: that seed, else 0). The same seed creates the same documents |
+| `--combine` | Combine mode: the cartesian product of the variants of all declarations, instead of one document per variant |
+| `--max-combinations NUMBER` | The maximum number of documents per input in combine mode (default 10000) |
+| `--xsd FILE` | Validate every document against this XML Schema and compare the result with the expectation. May be repeated for schemas with several entry documents. Also gives the mutators the schema types of their targets |
+| `--xsd-version VERSION` | `1.0` (default) or `1.1` |
+| `--sch FILE` | Validate every document against this Schematron and compare the fired rules with the declared expectations. May be repeated |
+| `--sch-converter CONVERTER` | How `--sch` files are converted to XSLT: `schxslt2` (default) or `iso` (ISO skeleton) |
+| `--sch-xslt FILE` | Like `--sch`, with a Schematron already converted to XSLT. May be repeated |
+| `--no-report` | (`generate` only) Do not write the report |
+| `--report-format FORMAT` | (`generate` only) The format of the report: `json` (default, `xmlperm-report.json`), `xml` (`xmlperm-report.xml`) or `both` |
+| `-q`, `--quiet` | Only print warnings and errors |
+| `-v`, `--verbose` | Also print debug messages (e.g. every met expectation), the info messages of the libraries and stack traces |
+
+`coverage` takes `--xsd`, `--xsd-version`, `-o` (the output file), `-q` and `-v`.
+
+## Exit codes
+
+| Code | Meaning |
+|------|---------|
+| `0` | Success |
+| `1` | An input has errors in its declarations, or a document does not meet its expectation |
+| `2` | Invalid command line |
+| `3` | Technical error (I/O, unusable XML Schema) |
+
+## Examples
+
+Check the declarations of a document:
+
+```
+$ java -jar ph-xmlperm-cli-x.y.z-shaded.jar check --xsd invoice.xsd invoice.xml
+Analysed 'invoice.xml': 4 declaration(s), 18 document(s)
+  Declaration 1 (line 3, mutator 'remove'): 1 variant, schema invalid
+  Declaration 2 (line 5, mutator 'number'): 15 variants
+  Declaration 3 (line 6, mutator 'values'): 1 variant, schema valid
+  Declaration 4 (line 7, mutator 'values'): 1 variant, schema invalid
+All 18 document(s) of 'invoice.xml' meet their expectations
+```
+
+Create the documents, validate them with an XML Schema and a Schematron, and write the report as JSON and XML:
+
+```
+java -jar ph-xmlperm-cli-x.y.z-shaded.jar generate --xsd invoice.xsd --sch rules.sch --report-format both -o out invoice.xml
+```
+
+All combinations of the variants, with a fixed seed:
+
+```
+java -jar ph-xmlperm-cli-x.y.z-shaded.jar generate --combine --max-combinations 500 --seed 42 -o out invoice.xml
+```
+
+Code lists in a shared folder:
+
+```
+java -jar ph-xmlperm-cli-x.y.z-shaded.jar generate --resource-dir codelists -o out invoice.xml
+```
+
+Show a mutator:
+
+```
+$ java -jar ph-xmlperm-cli-x.y.z-shaded.jar mutators case
+case
+  Changes the character content to upper case and/or lower case
+  Targets: element, attribute, text, cdata, comment
+  mode (repeatable): Comma separated modes: upper, lower. Default is both
+```

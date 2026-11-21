@@ -1,5 +1,8 @@
 # Welcome to the XMLPerm wiki
 
+> **Disclaimer:** this project is experimental and not yet ready for production usage. APIs, the declaration
+> notation and the output may still change without notice.
+
 XMLPerm - **XML** **Perm**utations - creates mutated variants of XML documents for testing XML Schemas, Schematron
 rules and XML processing software.
 

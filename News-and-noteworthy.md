@@ -14,6 +14,7 @@ v1.0.0 - work in progress
 * Schematron coverage (`ph-xmlperm-schematron-coverage`, CLI `coverage --sch`): declarations with the IDs of the Schematron rules their documents must fire or must not fire, each confirmed by running the Schematron, and the coverage of every rule; count and decimal limits are capped, duplicate rule IDs and Schematrons without assertions are reported
 * Schematron coverage of absence rules (`not(p)`): the missing elements are built from the XML Schema 1.0 with their required content (`XmlPermXsdInstanceBuilder` in `ph-xmlperm-xsd`) and inserted with `insert`; the unsupported XML Schema features are listed on [[Schema Coverage]]
 * The common key `variants` selects variants of a declaration by name
+* Updated to ph-schematron 11.1.0: the SchXslt2 converter (default of the command line client) works for Schematrons with `id` on rules and patterns
 * The common keys `recompute-xpath` and `recompute-value` recompute dependent values (e.g. totals) after a mutation, so that arithmetic rules can be shown to hold; the report lists the recomputed values
 * The command line client checks the Schematron only for documents that are not invalid against the XML Schema; a Schematron that cannot be applied fails the document
 * Schematron validation against the `schematron-valid`/`schematron-invalid` rule expectations (`ph-xmlperm-schematron`, only the ph-schematron API; the CLI uses SchXslt2 or the ISO skeleton with phoxtrot)

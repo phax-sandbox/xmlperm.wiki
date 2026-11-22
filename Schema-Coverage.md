@@ -181,8 +181,9 @@ split with [`variants`](Declaration-Notation): the claim goes to the variant tha
 `DOC-02` are new declarations. `check --xsd invoice.xsd --sch rules.sch --sch-converter iso covered.xml` meets all 38
 expectations.
 
-`--sch-converter iso` is needed with ph-schematron 11.0.0: the SVRL that SchXslt2 writes for a fired rule with an `id`
-on its rule or pattern cannot be read yet.
+The example uses `--sch-converter iso`; since ph-schematron 11.1.0 the default SchXslt2 works as well. (With ph-schematron 11.0.0 the
+SVRL that SchXslt2 writes for a fired rule with an `id` on its rule or pattern could not be read; XMLPerm uses 11.1.0,
+where this is fixed.)
 
 How it works:
 

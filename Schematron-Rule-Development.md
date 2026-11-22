@@ -6,7 +6,8 @@ valid sample instance, the XML Schema and the Schematron, tells you which rules 
 runs everything again after each change of the rules. Along the way it points out rules that can never fire.
 
 In the commands below, `xmlperm` stands for `java -jar ph-xmlperm-cli-x.y.z-shaded.jar` (see
-[[Command Line Client]]).
+[[Command Line Client]]). All files of the example are in the folder `examples/basic1` of the repository, with one
+script per step, to play with.
 
 ## What you need
 
@@ -264,4 +265,4 @@ and every met expectation.
   against the UBL 2.1 XML Schema. The coverage covers 707 rules of an example invoice, including 661 absence rules
   and the sums with an equation, and found three rules that name elements UBL does not allow at that place. Its
   scripts `annotate.sh` (coverage) and `check.sh` (check covered instances, report in the current folder) are a
-  starting point for your own project.
+  starting point for your own project; `examples/basic1` contains the example of this page.

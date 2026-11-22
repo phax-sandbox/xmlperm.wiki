@@ -101,7 +101,7 @@ Schematron coverage of 9 rule(s): covered 5, no id 0, fires on base 0, not reach
 [debug]   ORD-03: covered by 2 document(s)
 [debug]   ORD-04: unsupported - The element 'o:Discount' is not declared in the content of 'Order'
 [debug]   ORD-05: covered by 1 document(s)
-[debug]   ORD-06: unsupported - The form of the test is not supported
+[debug]   ORD-06: unsupported - No part of the branch that holds has a supported form
 [debug]   ORD-07: not reachable
 [debug]   ORD-08: covered by 2 document(s)
 [debug]   ORD-09: schema invalid
@@ -159,7 +159,7 @@ confirm it. Read the claims of each rule against its specification once; from th
 |----------|---------|------------|
 | covered | Test documents exist and are confirmed | Review the claims |
 | not reachable | The context of the rule matches no node of the sample - or an earlier rule of the same pattern matches the same nodes | Add a sample with such nodes. If an earlier rule matches: Schematron applies only the first matching rule of a pattern to a node, so the rule never fires - move it into its own pattern (ORD-07) |
-| unsupported | The test has a form the analysis does not understand (compound tests, variables, tolerances, ...) | Write the tests by hand (step 3). Read the reason: `The element ... is not declared in the content of ...` means the rule names an element the XML Schema does not allow there - the rule can never fire for a valid document (ORD-04) |
+| unsupported | The test has a form the analysis does not understand (variables, tolerances, parts of a compound test without a known form, ...) | Write the tests by hand (step 3). Read the reason: `The element ... is not declared in the content of ...` means the rule names an element the XML Schema does not allow there - the rule can never fire for a valid document (ORD-04) |
 | schema invalid | Every document that would make the rule fire is invalid against the XML Schema | The rule only repeats a constraint of the schema (ORD-09: `Amount` is a required `xs:decimal`, so it is never empty in a valid document). Remove it, or keep it deliberately |
 | fires on base | The rule fires for the sample | Fix the sample or the rule (step 1) |
 | no ID | The assertion has no `id` | Add one |

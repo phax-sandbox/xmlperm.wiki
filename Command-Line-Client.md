@@ -17,7 +17,7 @@ result); it is left out in the examples of this wiki.
 |---------|-------------|
 | `generate -o DIR FILE...` | Create the documents of all inputs in `DIR` (created if needed, existing files are overwritten) together with the [[Report]]. Inputs must have different base names |
 | `check FILE...` | Check the declarations and list them with their variant counts, without writing anything. With `--xsd` or `--sch` the documents are created in memory and validated |
-| `coverage --xsd FILE -o FILE FILE` | Write the input with the declarations that cover the checks of the XML Schema (see [[Schema Coverage]]) |
+| `coverage --xsd FILE [--sch FILE] -o FILE FILE` | Write the input with the declarations that cover the checks of the XML Schema and, with `--sch`, the rules of the Schematron (see [[Schema Coverage]]) |
 | `mutators [NAME...]` | List all or the named mutators with their targets and parameters |
 | `help [COMMAND]` | Show the help of a command |
 | `generate-completion` | Create a bash/zsh completion script |
@@ -40,7 +40,8 @@ result); it is left out in the examples of this wiki.
 | `-q`, `--quiet` | Only print warnings and errors |
 | `-v`, `--verbose` | Also print debug messages (e.g. every met expectation), the info messages of the libraries and stack traces |
 
-`coverage` takes `--xsd`, `--xsd-version`, `-o` (the output file), `-q` and `-v`.
+`coverage` takes `--xsd`, `--xsd-version`, `--sch`, `--sch-converter`, `-o` (the output file), `-q` and `-v` (with
+`--sch`, `-v` lists the coverage of every rule). `--sch-xslt` cannot be used, because the rules are analysed.
 
 ## Exit codes
 

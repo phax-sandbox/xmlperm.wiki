@@ -112,10 +112,111 @@ an existing document declaration is extended.
   it; they are reported as warnings and not covered.
 * The instance should be valid - the schema types are taken from the assessment of the instance.
 
+## Schematron coverage
+
+`ph-xmlperm-schematron-coverage` adds the rules of Schematrons: the declarations get the IDs of the rules their
+documents must fire (`schematron-invalid`) or must not fire (`schematron-valid`). An XML Schema is required - the
+Schematron expects schema-valid input, and mutations the schema coverage already creates are not created a second
+time. The input must not fire any rule; a rule that fires for it is reported and not covered.
+
+The example: `invoice.xsd` declares `Doc` in the namespace `urn:test` with `ID`, `Amount` (`xs:decimal` with a
+required `currencyID` of `EUR` or `USD`) and an optional `Note`; `plain.xml` is
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Doc xmlns="urn:test">
+  <ID>1</ID>
+  <Amount currencyID="EUR">100.00</Amount>
+  <Note>Hello</Note>
+</Doc>
+```
+
+and `rules.sch`:
+
+```xml
+<schema xmlns="http://purl.oclc.org/dsdl/schematron" queryBinding="xslt2">
+  <ns prefix="t" uri="urn:test"/>
+  <pattern>
+    <rule context="t:Doc">
+      <assert id="DOC-01" test="exists(t:Note)">A note is required</assert>
+      <assert id="DOC-02" test="t:Amount &gt;= 0">The amount must not be negative</assert>
+      <assert id="DOC-03" test="t:ID = '1' or t:Note">Not supported</assert>
+    </rule>
+  </pattern>
+</schema>
+```
+
+```
+$ java -jar ph-xmlperm-cli-x.y.z-shaded.jar coverage --xsd invoice.xsd --sch rules.sch --sch-converter iso -v -o covered.xml plain.xml
+Schematron coverage of 3 rule(s): covered 2, no id 0, fires on base 0, not reachable 0, unsupported 1, schema invalid 0, not confirmed 0
+[debug]   DOC-01: covered by 1 document(s)
+[debug]   DOC-02: covered by 2 document(s)
+[debug]   DOC-03: unsupported - The form of the test is not supported
+Wrote 'covered.xml'
+```
+
+`covered.xml` (the Schematron claims are the `schematron-*` keys):
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<?xmlperm generated-from="invoice.xsd"?>
+<Doc xmlns="urn:test">
+  <?xmlperm mutator="occurrence" min="1" max="1" id="coverage-1"?>
+  <ID>1</ID>
+  <?xmlperm mutator="occurrence" min="1" max="1" id="coverage-2"?>
+  <?xmlperm mutator="number" type="decimal" description="schema type decimal (xs:decimal)" id="coverage-3"?>
+  <?xmlperm mutator="enumeration" attribute="currencyID" codes="EUR, USD" description="Attribute currencyID: schema type anonymous (xs:string)" id="coverage-4"?>
+  <?xmlperm mutator="remove" attribute="currencyID" schema-invalid description="Required attribute" id="coverage-5"?>
+  <?xmlperm mutator="values" values="-1" schematron-invalid="DOC-02" description="DOC-02: The amount must not be negative" id="sch-coverage-1"?>
+  <?xmlperm mutator="values" values="0" schematron-valid="DOC-02" description="DOC-02: The amount must not be negative" id="sch-coverage-2"?>
+  <Amount currencyID="EUR">100.00</Amount>
+  <?xmlperm mutator="occurrence" min="0" max="1" variants="count 0" schematron-invalid="DOC-01" id="coverage-6a"?>
+  <?xmlperm mutator="occurrence" min="0" max="1" variants="count 2" id="coverage-6b"?>
+  <Note>Hello</Note>
+</Doc>
+```
+
+The removal of the note is already a variant of the schema coverage (`occurrence`, count 0), so that declaration is
+split with [`variants`](Declaration-Notation): the claim goes to the variant that fires `DOC-01`. The values for
+`DOC-02` are new declarations. `check --xsd invoice.xsd --sch rules.sch --sch-converter iso covered.xml` meets all 38
+expectations.
+
+`--sch-converter iso` is needed with ph-schematron 11.0.0: the SVRL that SchXslt2 writes for a fired rule with an `id`
+on its rule or pattern cannot be read yet.
+
+How it works:
+
+1. The Schematron is read with the ph-schematron object model and preprocessed; the context of every rule is
+   evaluated on the instance (XPath 3.1 with phoxtrot; only the first matching rule of a pattern counts).
+2. From the test, mutations are derived at the first context node:
+
+   | Test | Mutations | Claim |
+   |------|-----------|-------|
+   | `exists(p)`, `p` | [`remove`](Mutators-Structure#remove) of the node and of its ancestors below the context | fires |
+   | `normalize-space(p) != ''` | as above, and [`empty`](Mutators-Structure#empty) | fires |
+   | `count(p) <= n` (`<`, `=`) | [`duplicate`](Mutators-Structure#duplicate) to one more than allowed (`=`: also one less) | fires |
+   | `contains(' A B ', concat(' ', normalize-space(p), ' '))`, with or without the guard `not(contains(normalize-space(p), ' '))` | [`values`](Mutators-Values#values) with codes of the list; `values` with values derived from the current code that are not in the list, and `empty` | must not fire / fires |
+   | `string-length(substring-after(p, '.')) <= n` | the value with one decimal too many (trailing zeros) | fires |
+   | `p >= n` (`>`, `<=`, `<`) | the value beyond the limit / at the limit | fires / must not fire |
+
+   The forms are recognised in the test text. Other tests, reports and tests with variables are reported as not
+   supported.
+3. Every document of these mutations is created and validated. A schema-invalid document gets no Schematron claim,
+   and a claim is only written if the Schematron confirms it - a test that only looks like one of the forms creates
+   no wrong claim.
+4. A confirmed document that is byte-identical to a document of the schema coverage becomes a claim of that
+   declaration, split with `variants` where its variants differ (`coverage-6a`, `coverage-6b`). The other documents
+   become new declarations `sch-coverage-1`, ..., described with the message of the rule.
+
+The coverage of every assertion and report is one of: covered (with the number of documents), no ID, fires for the
+input, not reachable (the context matches no node, or an earlier rule of the pattern does), not supported, only
+schema-invalid documents, not confirmed (a gap of the analysis or of the rule). Not yet supported: arithmetic rules
+(sums, rounding) and rules that forbid an element (`not(p)`).
+
 ## Command line
 
 ```
-java -jar ph-xmlperm-cli-x.y.z-shaded.jar coverage --xsd FILE [--xsd-version 1.0|1.1] -o FILE FILE
+java -jar ph-xmlperm-cli-x.y.z-shaded.jar coverage --xsd FILE [--xsd-version 1.0|1.1] [--sch FILE [--sch-converter schxslt2|iso]] -o FILE FILE
 ```
 
 `--xsd` may be repeated for schemas with several entry documents. See [[Command Line Client]].
@@ -136,3 +237,18 @@ if (aResult.document () != null)
 * `errors ()` contains parse errors and warnings for nodes that cannot be covered.
 * The schema should be compiled with the documentation kept, so the pattern facets are available for the
   `pattern` mutator.
+
+With Schematrons (`ph-xmlperm-schematron-coverage`):
+
+```java
+final PSSchema aRules = XmlPermSchematronRules.read (new FileSystemResource ("rules.sch"), System.err::println);
+final XmlPermSchematronValidator aValidator = new XmlPermSchematronValidator (List.of (SchematronResourceSCH.builderFromFile ("rules.sch")
+                                                                                                                 .build ()));
+final XmlPermSchematronCoverageResult aResult = new XmlPermSchematronCoverageGenerator (aSchema,
+                                                                                       List.of ("invoice.xsd"),
+                                                                                       List.of (aRules),
+                                                                                       aValidator).generate (Files.readAllBytes (aInput),
+                                                                                                             "plain.xml");
+for (final SchematronAssertCoverage aAssert : aResult.asserts ())
+  System.out.println (aAssert.id () + ": " + aAssert.status ());
+```

@@ -166,6 +166,11 @@ A wrong expectation is reported like this:
 * In combine mode the lists of all mutations of a document are joined; an ID that one mutation expects to fire is
   not expected to stay silent.
 * The input without mutations is validated too, for information.
+* The Schematron expects schema-valid input: with `--xsd`, the command line client checks the Schematron only
+  for documents that are not invalid against the XML Schema; the Schematron expectations of a schema-invalid
+  document are not checked.
+* A Schematron that cannot be applied to a document (e.g. a dynamic XPath error such as `xs:decimal('1,5')`) never
+  meets the expectation, also for a document without Schematron expectations.
 
 ### Schematron in Java
 

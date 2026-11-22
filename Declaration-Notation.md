@@ -33,6 +33,7 @@ These keys are valid for every mutator; the mutator specific parameters are desc
 | `xpath` | XPath expression selecting the targets (see "Target selection") |
 | `node` | Kind of the next sibling to select: `element` (default), `text`, `cdata` or `comment` |
 | `attribute` | Attribute name(s) on the selected element(s). May be repeated |
+| `variants` | Only create the variant of this name, e.g. `variants="count 0"` - the names the mutator gives its variants, as listed in the [[Report]]. May be repeated, one name per key (names may contain commas). A name the mutator does not create is an error. The [Schematron coverage](Schema-Coverage#schematron-coverage) uses it to put claims on single variants |
 | `schema-valid`, `schema-invalid` | Expected XML Schema validation result of all variants (see [[Expectations and Validation]]) |
 | `schematron-valid`, `schematron-invalid` | Schematron rule IDs, separated by whitespace, that must not fire / must fire, e.g. `schematron-invalid="BR-DE-5 BR-DE-6"` |
 

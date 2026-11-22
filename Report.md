@@ -58,7 +58,8 @@ a run over the test file `ph-xmlperm-cli/src/test/resources/external/simple.xml`
 * `schematron` (in documents and `baseDocument`) - only with `--sch`/`--sch-xslt`: the rule IDs that
   must fire (`toFire`) and must not fire (`notToFire`), whether the expectation is met, an `error` if
   the validation failed, and every fired rule (`id`, `report` for successful reports, `flag`,
-  `location`, `test`, `text`). The `settings` contain the Schematron `files` and the `converter`.
+  `location`, `test`, `text`). The `settings` contain the Schematron `files` and the `converter`. A
+  document that is invalid against the XML Schema has no `schematron` - it is not checked.
 * `documents` - every created document with its file name (relative to the output directory),
   the applied mutation(s) (several in combine mode; `knownInvalid` marks a variant the mutator
   knows to be invalid), the expectation with its source (`declared` or `derived`, only if there is

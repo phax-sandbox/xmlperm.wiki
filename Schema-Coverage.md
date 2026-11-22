@@ -198,6 +198,7 @@ How it works:
    | `contains(' A B ', concat(' ', normalize-space(p), ' '))`, with or without the guard `not(contains(normalize-space(p), ' '))` | [`values`](Mutators-Values#values) with codes of the list; `values` with values derived from the current code that are not in the list, and `empty` | must not fire / fires |
    | `string-length(substring-after(p, '.')) <= n` | the value with one decimal too many (trailing zeros) | fires |
    | `p >= n` (`>`, `<=`, `<`) | the value beyond the limit / at the limit | fires / must not fire |
+   | `not(p)` - child element steps, a step may be a union `(a\|b)`, the first may start with `//`, optionally a final `@a` | [`insert`](Mutators-Structure#insert) of the missing rest of the path at its deepest existing element, built from the XML Schema (see below), or of the missing attribute | fires |
 
    The forms are recognised in the test text. Other tests, reports and tests with variables are reported as not
    supported, and so are count limits above 1000 and decimal limits above 100 (the violating content would be too
@@ -213,7 +214,49 @@ How it works:
 The coverage of every assertion and report is one of: covered (with the number of documents), no ID, fires for the
 input, not reachable (the context matches no node, or an earlier rule of the pattern does), not supported, only
 schema-invalid documents, not confirmed (a gap of the analysis or of the rule). Not yet supported: arithmetic rules
-(sums, rounding) and rules that forbid an element (`not(p)`).
+(sums, rounding).
+
+### Content built from the XML Schema
+
+For a rule that forbids an element (`not(p)`), the missing elements are built from the XML Schema
+(`XmlPermXsdInstanceBuilder` in `ph-xmlperm-xsd`) and inserted with `insert`:
+
+* The first missing element of the path is inserted into the deepest existing one, before the first child element
+  that comes later in its content model (else after the last child element). The rest of the path is built into
+  it.
+* Every element gets its smallest valid content: the required attributes, each required child element
+  `minOccurs` times, the first choice alternative that can be built (the one with the path, if the path goes
+  through a choice), and for every simple type a value that the type accepts - the fixed or default value, the first
+  enumeration value, a value generated from the pattern, or a common value (`1`, `x`, `2026-01-01`, ...). Each value
+  is checked against the type.
+* An abstract element is replaced by the first member of its substitution group that is not abstract. A required
+  wildcard with `processContents="lax"` or `"skip"` gets an empty element `XmlPermWildcard` of the namespace
+  `urn:xmlperm:wildcard` (or of the first namespace a namespace list allows).
+* A union step uses the alternative that exists in the instance; for the first missing element the first
+  alternative that the content model declares, below it simply the first alternative. With a leading `//` an element of the path must exist in the instance, otherwise the place is unknown.
+* Prefixes in scope are reused; other namespaces are declared on the inserted element.
+
+Like every other candidate, the document is validated before a claim is written, so content the builder gets wrong
+costs coverage, never a wrong claim. The builder is meant for XML Schema 1.0. Not supported - the rule is reported
+as not supported, or the document is schema-invalid and gets no claim:
+
+| Feature | Effect |
+|---------|--------|
+| XML Schema 1.1 (assertions, conditional type assignment, open content, ...) | not considered - the document may be schema-invalid |
+| Identity constraints (`xs:key`, `xs:keyref`, `xs:unique`) | not considered - the document may be schema-invalid |
+| Abstract complex types (they need `xsi:type`) | the document is schema-invalid |
+| An element of the path that is only allowed as a member of a substitution group or by a wildcard | not supported |
+| A required wildcard with `processContents="strict"` | not supported |
+| Values of the types `IDREF`, `IDREFS`, `ENTITY`, `ENTITIES`, `NOTATION` and `QName` | not supported |
+| An element without namespace where a default namespace is in scope | not supported |
+| Required content nested deeper than 32 levels (e.g. required recursion) | not supported |
+| A forced attribute that the element does not declare (attribute wildcards are not used) | not supported |
+| Inserting an element where an alternative of a choice already exists | the document is schema-invalid |
+
+The path itself: no predicates, no `.`/`..`/`*`, no `//` after the first step.
+
+On the EN 16931 example invoice (`examples/en16931-ubl` in the repository) this covers 661 of the 678 `UBL-CR-*`
+warnings; three of the others name elements that UBL 2.1 does not allow at that place, so they can never fire.
 
 ## Command line
 

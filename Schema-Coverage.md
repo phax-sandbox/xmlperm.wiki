@@ -200,7 +200,9 @@ How it works:
    | `p >= n` (`>`, `<=`, `<`) | the value beyond the limit / at the limit | fires / must not fire |
 
    The forms are recognised in the test text. Other tests, reports and tests with variables are reported as not
-   supported.
+   supported, and so are count limits above 1000 and decimal limits above 100 (the violating content would be too
+   large). A warning names rule IDs used by more than one assertion - fired rules are compared by ID, so a claim
+   does not tell which of them fired - and Schematrons without assertions.
 3. Every document of these mutations is created and validated. A schema-invalid document gets no Schematron claim,
    and a claim is only written if the Schematron confirms it - a test that only looks like one of the forms creates
    no wrong claim.

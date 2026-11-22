@@ -12,6 +12,7 @@ v1.0.0 - work in progress
 * Schema coverage: the declarations covering the checks of an XML Schema are created for an instance (`ph-xmlperm-coverage`, CLI command `coverage`)
 * Schema coverage writes what the schema says as mutator parameters and names the schema files in the new document declaration key `generated-from`, so the covered document also works without the schema
 * Schematron coverage (`ph-xmlperm-schematron-coverage`, CLI `coverage --sch`): declarations with the IDs of the Schematron rules their documents must fire or must not fire, each confirmed by running the Schematron, and the coverage of every rule; count and decimal limits are capped, duplicate rule IDs and Schematrons without assertions are reported
+* Schematron coverage of arithmetic rules with an equation `p = expression` (also as guarded branches): a changed input as it is (the rule fires) and with `p` recomputed from the rule's expression (it does not fire)
 * Schematron coverage of absence rules (`not(p)`): the missing elements are built from the XML Schema 1.0 with their required content (`XmlPermXsdInstanceBuilder` in `ph-xmlperm-xsd`) and inserted with `insert`; the unsupported XML Schema features are listed on [[Schema Coverage]]
 * The common key `variants` selects variants of a declaration by name
 * Updated to ph-schematron 11.1.0: the SchXslt2 converter (default of the command line client) works for Schematrons with `id` on rules and patterns

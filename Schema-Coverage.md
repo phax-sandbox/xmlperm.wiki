@@ -200,6 +200,7 @@ How it works:
    | `string-length(substring-after(p, '.')) <= n` | the value with one decimal too many (trailing zeros) | fires |
    | `p >= n` (`>`, `<=`, `<`) | the value beyond the limit / at the limit | fires / must not fire |
    | `not(p)` - child element steps, a step may be a union `(a\|b)`, the first may start with `//`, optionally a final `@a` | [`insert`](Mutators-Structure#insert) of the missing rest of the path at its deepest existing element, built from the XML Schema (see below), or of the missing attribute | fires |
+   | `xs:decimal(p) = expression` or `p = expression` - alone, or as the equation of a branch `(guard and p = expression) or ...`; no variables | for the branch whose equation holds for the instance: [`values`](Mutators-Values#values) + 1 on the first number whose change changes the expression (found by trying) - as it is, and with `p` [recomputed](Declaration-Notation#recomputed-values) from the expression at the rule context; the document declaration gets `xpath-version="3.1"` | fires / must not fire |
 
    The forms are recognised in the test text. Other tests, reports and tests with variables are reported as not
    supported, and so are count limits above 1000 and decimal limits above 100 (the violating content would be too
@@ -215,7 +216,7 @@ How it works:
 The coverage of every assertion and report is one of: covered (with the number of documents), no ID, fires for the
 input, not reachable (the context matches no node, or an earlier rule of the pattern does), not supported, only
 schema-invalid documents, not confirmed (a gap of the analysis or of the rule). Not yet supported: arithmetic rules
-(sums, rounding).
+with variables (`every $x in ...`) or tolerances (`abs(...) - 1 < ...`) instead of an equation.
 
 ### Content built from the XML Schema
 

@@ -53,6 +53,30 @@ result); it is left out in the examples of this wiki.
 | `2` | Invalid command line |
 | `3` | Technical error (I/O, unusable XML Schema) |
 
+## Docker
+
+The command line client is also available as Docker image `phelger/xmlperm` (Java 25 JRE, linux/amd64 and
+linux/arm64), tagged with the version, `latest` (the newest release) and `snapshot` (the current development
+version). The working directory in the container is `/data` - mount the files there:
+
+```
+docker run --rm -v "$PWD:/data" phelger/xmlperm check --xsd invoice.xsd --sch rules.sch invoice.xml
+```
+
+The exit code of the client is the exit code of the container. On Linux add `--user "$(id -u):$(id -g)"`, so that
+the files written to `/data` (documents, reports) belong to you and not to root.
+
+`docker/build.sh` builds the image from `ph-xmlperm-cli/Dockerfile`:
+
+| Command | Result |
+|---------|--------|
+| `docker/build.sh snapshot [--mvn]` | The current `-SNAPSHOT` version for this machine, loaded into the local Docker, tagged `<version>` and `snapshot`, smoke tested |
+| `docker/build.sh snapshot --push [--mvn]` | The same for linux/amd64 and linux/arm64, pushed |
+| `docker/build.sh release [--mvn]` | A released version for linux/amd64 and linux/arm64, pushed, tagged `<version>` and `latest` |
+
+`--mvn` builds the shaded JAR first; without it, `ph-xmlperm-cli/target` must contain exactly the JAR of the version
+in `pom.xml`. `IMAGE` overrides the image name. Pushing needs a `docker login` first.
+
 ## Examples
 
 Check the declarations of a document:

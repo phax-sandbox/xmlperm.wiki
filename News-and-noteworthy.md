@@ -16,6 +16,7 @@ v1.0.0 - work in progress
 * Schematron coverage of absence rules (`not(p)`): the missing elements are built from the XML Schema 1.0 with their required content (`XmlPermXsdInstanceBuilder` in `ph-xmlperm-xsd`) and inserted with `insert`; the unsupported XML Schema features are listed on [[Schema Coverage]]
 * The common key `variants` selects variants of a declaration by name
 * Updated to ph-schematron 11.1.0: the SchXslt2 converter (default of the command line client) works for Schematrons with `id` on rules and patterns
+* Docker image `phelger/xmlperm` of the command line client (snapshot and release tags), built with `docker/build.sh`
 * New wiki page [[Schematron Rule Development]]: testing Schematron rules while writing them
 * Schematron coverage: comparisons of the decimal value (`xs:decimal(p) > 0`) are recognised
 * `check` lists the declarations only with `-v`; by default one summary line per input

@@ -37,7 +37,8 @@ The notation is compatible with [xml-mutate](https://github.com/itplr-kosit/xml-
   * [Namespace and Attribute Mutators](Mutators-Namespaces-and-Attributes) - namespaces, `xsi:nil`, `xsi:type`, `xml:*` attributes, attribute order
   * [Document Mutators](Mutators-Document) - XML declaration, character encoding, DOCTYPE
 * [Expectations and Validation](Expectations-and-Validation) - XML Schema and Schematron expectations
-* [Schema Coverage](Schema-Coverage) - creating the declarations from an XML Schema
+* [Schema Coverage](Schema-Coverage) - creating the declarations from an XML Schema and a Schematron
+* [Schematron Rule Development](Schematron-Rule-Development) - testing Schematron rules while writing them
 * [Command Line Client](Command-Line-Client)
 * [Report](Report) - the JSON/XML report of a run
 * [Java API](Java-API) - using XMLPerm as library, custom mutators
@@ -52,12 +53,13 @@ The notation is compatible with [xml-mutate](https://github.com/itplr-kosit/xml-
 | `ph-xmlperm-core` | The declaration parser, target resolution, all built-in mutators except `pattern`, and the engine `XmlPermEngine` |
 | `ph-xmlperm-xsd` | XML Schema validation of the created documents and the schema types of the targets, with [phoxtrot](https://github.com/phax/phoxtrot); XPath 3.1; the `pattern` mutator |
 | `ph-xmlperm-coverage` | Creates the declarations that cover the checks of an XML Schema |
+| `ph-xmlperm-schematron-coverage` | Adds the declarations that cover the rules of Schematrons (rule claims confirmed by running them) |
 | `ph-xmlperm-schematron` | Schematron validation of the created documents; depends only on the [ph-schematron](https://github.com/phax/ph-schematron) API |
 | `ph-xmlperm-genericode` | genericode 1.0 code lists for the `enumeration` mutator, with [ph-genericode](https://github.com/phax/ph-genericode) |
 | `ph-xmlperm-report` | The report of a run and its JSON and XML writers |
 | `ph-xmlperm-cli` | The command line client (an executable JAR, not part of the BOM) |
 
-Dependency flow: `api` <- `core` <- `xsd`, `report`, `genericode`, `schematron`; `coverage` builds on `xsd`; the
-command line client uses all of them.
+Dependency flow: `api` <- `core` <- `xsd`, `report`, `genericode`, `schematron`; `coverage` builds on `xsd`,
+`schematron-coverage` on `coverage` and `schematron`; the command line client uses all of them.
 
 Java 21 or later is required.

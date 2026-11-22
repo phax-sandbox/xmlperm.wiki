@@ -10,6 +10,7 @@
   * [[Document Mutators|Mutators Document]]
 * [[Expectations and Validation]]
 * [[Schema Coverage]]
+* [[Schematron Rule Development]]
 * [[Command Line Client]]
 * [[Report]]
 * [[Java API]]

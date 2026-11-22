@@ -37,6 +37,7 @@ These keys are valid for every mutator; the mutator specific parameters are desc
 | `variants` | Only create the variant of this name, e.g. `variants="count 0"` - the names the mutator gives its variants, as listed in the [[Report]]. May be repeated, one name per key (names may contain commas). A name the mutator does not create is an error. The [Schematron coverage](Schema-Coverage#schematron-coverage) uses it to put claims on single variants |
 | `schema-valid`, `schema-invalid` | Expected XML Schema validation result of all variants (see [[Expectations and Validation]]) |
 | `schematron-valid`, `schematron-invalid` | Schematron rule IDs, separated by whitespace, that must not fire / must fire, e.g. `schematron-invalid="BR-DE-5 BR-DE-6"` |
+| `schematron-unchanged` | Flag: exactly the Schematron rules that fire for the document without mutations must fire - for mutations that only change how the content is written (`encoding`, `char-ref`, ...); cannot be combined with `schematron-valid`/`schematron-invalid` |
 
 Unknown keys are errors, so a typo is reported instead of being ignored:
 `The key 'typo' is not supported by mutator 'values'`.

@@ -2,6 +2,7 @@
 
 v1.0.0 - work in progress
 * Initial version
+* The expectation flag `schematron-unchanged`: exactly the Schematron rules of the document without mutations fire (for mutations that only change how the content is written)
 * Mutation declarations as `xmute` (xml-mutate compatible) and `xmlperm` processing instructions
 * Target selection via next sibling, `node`, `xpath` (with `$pi`; XPath 1.0, or XPath 3.1 with the default namespace via `xpath-version` in the document declaration) and `attribute`
 * Optional document declaration before the root element (`<?xmlperm notation="xmute" seed="4711"?>`) to process only one of the two targets and to set the seed

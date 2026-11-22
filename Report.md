@@ -57,7 +57,8 @@ a run over the test file `ph-xmlperm-cli/src/test/resources/external/simple.xml`
   An input with errors has no `documents`.
 * `baseDocument` - only with `--xsd` or `--sch`: the validations of the input without mutations.
 * `schematron` (in documents and `baseDocument`) - only with `--sch`/`--sch-xslt`: the rule IDs that
-  must fire (`toFire`) and must not fire (`notToFire`), whether the expectation is met, an `error` if
+  must fire (`toFire`) and must not fire (`notToFire`), `unchanged` for `schematron-unchanged` (then `toFire`
+  are the rules of the document without mutations and no other rule may fire), whether the expectation is met, an `error` if
   the validation failed, and every fired rule (`id`, `report` for successful reports, `flag`,
   `location`, `test`, `text`). The `settings` contain the Schematron `files` and the `converter`. A
   document that is invalid against the XML Schema has no `schematron` - it is not checked.

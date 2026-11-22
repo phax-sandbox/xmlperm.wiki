@@ -110,6 +110,18 @@ To give the mutators the schema types, set the type source in the settings:
 with this mutation, `schematron-valid` the IDs that must not fire. Both are separated by whitespace (rule IDs are
 `xs:ID` values). Rules that are not listed may fire or not.
 
+The flag `schematron-unchanged` claims instead that exactly the rules that fire for the document without mutations
+fire (compared by ID, a rule without ID by its test) - the natural claim of mutations that only change how the
+content is written:
+
+```xml
+<?xmlperm mutator="encoding" encodings="utf-16, iso-8859-1" schema-valid schematron-unchanged?>
+```
+
+It also works for inputs that already fire rules and cannot be combined with `schematron-valid`/`schematron-invalid`.
+In combine mode a document expects it only if all its mutations declare it; next to other mutations it adds no
+expectation.
+
 ```xml
 <Invoice>
   <?xmlperm mutator="values" values="0, -1" schematron-invalid="BR-02" schematron-valid="BR-01"?>

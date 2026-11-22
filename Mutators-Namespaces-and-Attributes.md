@@ -98,6 +98,8 @@ Adds `xsi:nil` to the target element: `true` without content, `true` with the co
 * `true` with content is always invalid - a nilled element must be empty.
 * Whether the element is nillable comes from `nillable` or the schema. For a non-nillable element every variant
   is known to be invalid, for a nillable one with a fixed value the nilled empty element too.
+* The fixed value is only known from the schema - without it, the nilled empty element of a nillable element with
+  a fixed value is not known to be invalid.
 * The `xsi` namespace is declared if needed.
 
 ### Example
@@ -158,6 +160,10 @@ Sets `xsi:type` on the target element to given types and to an unknown type, and
   types, and the base types and abstract derived types, which are known to be invalid. Built-in base types such
   as `xs:anyType` are not listed.
 * The unknown type is known to be invalid for an element the schema declares.
+* **Needs an XML Schema** for its main purpose: without a schema there is no type hierarchy, so only the given
+  `types` and the unknown type are created, and none of them is known to be invalid. No parameter can state the
+  base and abstract types instead. With `types` the mutator works without a schema, but derives no expectation -
+  declare it with `schema-valid` / `schema-invalid`.
 
 ### Example 1
 

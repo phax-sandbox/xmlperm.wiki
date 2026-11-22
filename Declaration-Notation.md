@@ -110,9 +110,10 @@ Settings for the whole document are given in an optional document declaration be
 | `notation` | `xmute` or `xmlperm`. Only declarations with that target are processed; processing instructions with the other target stay unchanged in the created documents. Without it, both targets are processed, but a document must not use both |
 | `seed` | The seed for random values (an integer). A seed set by the caller (`--seed`, `XmlPermSettings.setSeed`) overrides it |
 | `xpath-version` | The version of the `xpath` expressions of the document: `1.0` (default) or `3.1` |
+| `generated-from` | Where the declarations of the document were generated from, e.g. the XML Schema files of the [[Schema Coverage]] (`generated-from="invoice.xsd"`). Information only, no effect on the processing |
 
-* All keys are optional, but at least one is needed - a processing instruction with `notation`, `seed` or
-  `xpath-version` is the document declaration. Other keys are not allowed in it.
+* All keys are optional, but at least one is needed - a processing instruction with `notation`, `seed`,
+  `xpath-version` or `generated-from` is the document declaration. Other keys are not allowed in it.
 * It must be placed before the root element and appear at most once. It is removed from the created documents.
 
 ## Files referenced by declarations

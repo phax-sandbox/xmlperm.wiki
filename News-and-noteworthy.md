@@ -10,6 +10,7 @@ v1.0.0 - work in progress
 * The `xsi-type` mutator takes the derived, base and abstract types from the schema type hierarchy if no `types` are given
 * The `length` mutator takes the length facets of a string schema type if no lengths are given
 * Schema coverage: the declarations covering the checks of an XML Schema are created for an instance (`ph-xmlperm-coverage`, CLI command `coverage`)
+* Schema coverage writes what the schema says as mutator parameters and names the schema files in the new document declaration key `generated-from`, so the covered document also works without the schema
 * Schematron validation against the `schematron-valid`/`schematron-invalid` rule expectations (`ph-xmlperm-schematron`, only the ph-schematron API; the CLI uses SchXslt2 or the ISO skeleton with phoxtrot)
 * The `boolean` mutator for `xs:boolean` values
 * The `enumeration` (`codelist`) mutator for code lists, from a parameter, a genericode file (`ph-xmlperm-genericode`) or the schema enumeration

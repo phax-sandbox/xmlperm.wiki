@@ -506,6 +506,10 @@ are not in the list.
 * `invalid` creates values derived from the current code that are not in the list: other case, one character
   changed, truncated, extended, empty and a placeholder. They are known to be invalid for string based types,
   whose enumerations compare the characters exactly.
+* Stated codes (`codes`, `genericode`) are always treated as codes of a string based type. Use them only for
+  string based types; for an enumeration of numbers, dates or other types that compare by value (where e.g. `1.`
+  equals `1.0`), take the codes from the schema - only then the mutator knows that it cannot prove the invalid
+  values.
 * The genericode file is resolved like every file referenced by a declaration: relative to the folder of the
   input or to a configured resource folder, never outside of them (see
   [Declaration Notation](Declaration-Notation#files-referenced-by-declarations)). The column is selected by its
@@ -600,6 +604,8 @@ and values that violate the pattern facets.
 * Several `pattern` keys are alternatives, like the patterns of one XSD restriction step; without the key, the
   pattern facets of the schema type of the target are used (all restriction steps). The schema must be compiled
   with the documentation kept, which the XMLPerm XSD classes and the command line client do.
+* Patterns of more than one restriction step (a type that restricts another type with a pattern) can only come
+  from the schema - all steps must match, while the `pattern` keys state the alternatives of one step.
 * Every value is verified with the XSD pattern matcher of phoxtrot, so violating values are known to be invalid -
   except values that whitespace normalisation could change.
 * Unicode categories and blocks are approximated; a pattern whose characters cannot be found creates fewer

@@ -27,15 +27,16 @@ Wrote 'covered.xml' with 6 declaration(s)
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
+<?xmlperm generated-from="invoice.xsd"?>
 <Invoice>
-  <?xmlperm mutator="occurrence" id="coverage-1"?>
+  <?xmlperm mutator="occurrence" min="1" max="1" id="coverage-1"?>
   <ID>INV-1</ID>
-  <?xmlperm mutator="occurrence" id="coverage-2"?>
-  <?xmlperm mutator="number" id="coverage-3"?>
-  <?xmlperm mutator="enumeration" attribute="currencyID" id="coverage-4"?>
-  <?xmlperm mutator="remove" attribute="currencyID" schema-invalid id="coverage-5"?>
+  <?xmlperm mutator="occurrence" min="1" max="1" id="coverage-2"?>
+  <?xmlperm mutator="number" type="decimal" min-inclusive="0" fraction-digits="2" description="schema type AmountType (xs:decimal)" id="coverage-3"?>
+  <?xmlperm mutator="enumeration" attribute="currencyID" codes="EUR, USD" description="Attribute currencyID: schema type anonymous (xs:token)" id="coverage-4"?>
+  <?xmlperm mutator="remove" attribute="currencyID" schema-invalid description="Required attribute" id="coverage-5"?>
   <Amount currencyID="EUR">100.00</Amount>
-  <?xmlperm mutator="occurrence" id="coverage-6"?>
+  <?xmlperm mutator="occurrence" min="0" max="1" id="coverage-6"?>
   <Note>Thank you</Note>
 </Invoice>
 ```
@@ -43,14 +44,47 @@ Wrote 'covered.xml' with 6 declaration(s)
 ```
 $ java -jar ph-xmlperm-cli-x.y.z-shaded.jar check --xsd invoice.xsd covered.xml
 Analysed 'covered.xml': 6 declaration(s), 40 document(s)
-  Declaration 1 (line 3, mutator 'occurrence'): 2 variants
-  Declaration 2 (line 5, mutator 'occurrence'): 2 variants
-  Declaration 3 (line 6, mutator 'number'): 26 variants
-  Declaration 4 (line 7, mutator 'enumeration'): 7 variants
-  Declaration 5 (line 8, mutator 'remove'): 1 variant, schema invalid
-  Declaration 6 (line 10, mutator 'occurrence'): 2 variants
+  Declaration 1 (line 4, mutator 'occurrence'): 2 variants
+  Declaration 2 (line 6, mutator 'occurrence'): 2 variants
+  Declaration 3 (line 7, mutator 'number'): 26 variants - schema type AmountType (xs:decimal)
+  Declaration 4 (line 8, mutator 'enumeration'): 7 variants - Attribute currencyID: schema type anonymous (xs:token)
+  Declaration 5 (line 9, mutator 'remove'): 1 variant, schema invalid - Required attribute
+  Declaration 6 (line 11, mutator 'occurrence'): 2 variants
 All 40 document(s) of 'covered.xml' meet their expectations
 ```
+
+`check covered.xml` without `--xsd` creates the same 40 documents with the same expectations.
+
+## Self-contained declarations
+
+What the schema says is written into the declarations as parameters, so the covered document shows what is
+tested and also works without the schema (e.g. when the documents are created where the schema is not
+available):
+
+| Mutator | Parameters from the schema |
+|---------|----------------------------|
+| [`occurrence`](Mutators-Structure#occurrence) | `min`, `max` (`unbounded`) |
+| [`nil`](Mutators-Namespaces-and-Attributes#nil) | `nillable` |
+| [`fixed-default`](Mutators-Values#fixed-default) | `fixed` or `default` |
+| [`number`](Mutators-Values#number) | `type`, the bounds (also those of built-in types like `xs:byte`), `total-digits`, `fraction-digits` |
+| [`datetime`](Mutators-Values#datetime) | `type`, the bounds, `explicit-timezone` |
+| [`id-ref`](Mutators-Values#id-ref) | `kind` |
+| [`length`](Mutators-Values#length) | `min-length`, `max-length` |
+| [`enumeration`](Mutators-Values#enumeration) | `codes` (and `separator` if a code contains a comma) |
+| [`pattern`](Mutators-Values#pattern) | `pattern` |
+
+The `description` of the value mutators names the schema type. Where a parameter cannot state what the mutator
+takes from the schema, the description ends with "needs the schema" - without the schema such a declaration
+creates fewer variants or proves fewer of them invalid:
+
+* `xsi-type` - base and abstract types are only known to be invalid from the schema hierarchy
+* `pattern` with pattern facets in more than one restriction step (the `pattern` key states the alternatives of
+  one step)
+* `enumeration` of a type that is not based on a string type (stated codes count as the complete list)
+* `nil` of a nillable element with a fixed value, `fixed-default` with a value that cannot be quoted
+
+The schema files are named in the `generated-from` key of the [document declaration](Declaration-Notation);
+an existing document declaration is extended.
 
 ## What is covered
 

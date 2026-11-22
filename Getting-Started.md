@@ -87,12 +87,10 @@ Without a schema the `number` mutator does not know any bounds. Either state the
 ```
 $ java -jar ph-xmlperm-cli-x.y.z-shaded.jar check --xsd invoice.xsd invoice.xml
 Analysed 'invoice.xml': 4 declaration(s), 18 document(s)
-  Declaration 1 (line 3, mutator 'remove'): 1 variant, schema invalid
-  Declaration 2 (line 5, mutator 'number'): 15 variants
-  Declaration 3 (line 6, mutator 'values'): 1 variant, schema valid
-  Declaration 4 (line 7, mutator 'values'): 1 variant, schema invalid
 All 18 document(s) of 'invoice.xml' meet their expectations
 ```
+
+With `-v` each declaration is listed with its number of variants - 15 for the `number` declaration.
 
 With `--xsd`, `check` creates the documents in memory and validates each of them.
 

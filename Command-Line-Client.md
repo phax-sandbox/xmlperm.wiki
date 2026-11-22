@@ -16,7 +16,7 @@ result); it is left out in the examples of this wiki.
 | Command | Description |
 |---------|-------------|
 | `generate -o DIR FILE...` | Create the documents of all inputs in `DIR` (created if needed, existing files are overwritten) together with the [[Report]]. Inputs must have different base names |
-| `check FILE...` | Check the declarations and list them with their variant counts, without writing documents; with `--report-dir DIR` the [[Report]] is written to `DIR`. With `--xsd` or `--sch` the documents are created in memory and validated |
+| `check FILE...` | Check the declarations (with `-v` each is listed with its variant count), without writing documents; with `--report-dir DIR` the [[Report]] is written to `DIR`. With `--xsd` or `--sch` the documents are created in memory and validated |
 | `coverage --xsd FILE [--sch FILE] -o FILE FILE` | Write the input with the declarations that cover the checks of the XML Schema and, with `--sch`, the rules of the Schematron (see [[Schema Coverage]]) |
 | `mutators [NAME...]` | List all or the named mutators with their targets and parameters |
 | `help [COMMAND]` | Show the help of a command |
@@ -60,12 +60,11 @@ Check the declarations of a document:
 ```
 $ java -jar ph-xmlperm-cli-x.y.z-shaded.jar check --xsd invoice.xsd invoice.xml
 Analysed 'invoice.xml': 4 declaration(s), 18 document(s)
-  Declaration 1 (line 3, mutator 'remove'): 1 variant, schema invalid
-  Declaration 2 (line 5, mutator 'number'): 15 variants
-  Declaration 3 (line 6, mutator 'values'): 1 variant, schema valid
-  Declaration 4 (line 7, mutator 'values'): 1 variant, schema invalid
 All 18 document(s) of 'invoice.xml' meet their expectations
 ```
+
+With `-v` every declaration is listed too (as debug message), e.g.
+`[debug]   Declaration 2 (line 5, mutator 'number'): 15 variants`.
 
 Create the documents, validate them with an XML Schema and a Schematron, and write the report as JSON and XML:
 

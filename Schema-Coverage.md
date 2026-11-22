@@ -44,12 +44,6 @@ Wrote 'covered.xml' with 6 declaration(s)
 ```
 $ java -jar ph-xmlperm-cli-x.y.z-shaded.jar check --xsd invoice.xsd covered.xml
 Analysed 'covered.xml': 6 declaration(s), 40 document(s)
-  Declaration 1 (line 4, mutator 'occurrence'): 2 variants
-  Declaration 2 (line 6, mutator 'occurrence'): 2 variants
-  Declaration 3 (line 7, mutator 'number'): 26 variants - schema type AmountType (xs:decimal)
-  Declaration 4 (line 8, mutator 'enumeration'): 7 variants - Attribute currencyID: schema type anonymous (xs:token)
-  Declaration 5 (line 9, mutator 'remove'): 1 variant, schema invalid - Required attribute
-  Declaration 6 (line 11, mutator 'occurrence'): 2 variants
 All 40 document(s) of 'covered.xml' meet their expectations
 ```
 

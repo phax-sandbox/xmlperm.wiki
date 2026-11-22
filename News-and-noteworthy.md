@@ -2,6 +2,8 @@
 
 v1.0.0 - work in progress
 * Initial version
+* The command line client validates the created documents on several threads (`--threads`, default 4): `check` of the EN 16931 example about 2x faster, with the same output
+* Faster reading: one XML parser per thread is reused for the inputs, fragments and the Schematron input instead of a new one per document
 * The expectation flag `schematron-unchanged`: exactly the Schematron rules of the document without mutations fire (for mutations that only change how the content is written)
 * Mutation declarations as `xmute` (xml-mutate compatible) and `xmlperm` processing instructions
 * Target selection via next sibling, `node`, `xpath` (with `$pi`; XPath 1.0, or XPath 3.1 with the default namespace via `xpath-version` in the document declaration) and `attribute`

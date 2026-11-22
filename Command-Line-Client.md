@@ -35,6 +35,7 @@ result); it is left out in the examples of this wiki.
 | `--sch FILE` | Validate every document against this Schematron and compare the fired rules with the declared expectations. May be repeated |
 | `--sch-converter CONVERTER` | How `--sch` files are converted to XSLT: `schxslt2` (default) or `iso` (ISO skeleton) |
 | `--sch-xslt FILE` | Like `--sch`, with a Schematron already converted to XSLT. May be repeated |
+| `--threads N` | The number of threads that serialise, write and validate the created documents (default 4); `1` processes them one after another. The output and the report are the same for any number |
 | `--no-report` | (`generate` only) Do not write the report |
 | `--report-dir DIR` | (`check` only) Write the report of the run to this directory (created if needed). Documents are only listed if they were validated (`--xsd`, `--sch`) |
 | `--report-format FORMAT` | The format of the report: `json` (default, `xmlperm-report.json`), `xml` (`xmlperm-report.xml`) or `both` |

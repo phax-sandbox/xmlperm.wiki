@@ -62,7 +62,8 @@ a run over the test file `ph-xmlperm-cli/src/test/resources/external/simple.xml`
   document that is invalid against the XML Schema has no `schematron` - it is not checked.
 * `documents` - every created document with its file name (relative to the output directory),
   the applied mutation(s) (several in combine mode; `knownInvalid` marks a variant the mutator
-  knows to be invalid), the expectation with its source (`declared` or `derived`, only if there is
+  knows to be invalid, `recomputed` lists the values recomputed by `recompute-xpath`/`recompute-value` as
+  `xpath = 'value'`), the expectation with its source (`declared` or `derived`, only if there is
   an expectation) and, with `--xsd`, the validation result. `verdict` is `valid`, `invalid` or `no-verdict`; `line` and `column` of an
   error refer to the generated document.
 * `summary` - the number of inputs, of inputs with errors, of created documents and of documents

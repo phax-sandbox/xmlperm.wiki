@@ -33,6 +33,7 @@ These keys are valid for every mutator; the mutator specific parameters are desc
 | `xpath` | XPath expression selecting the targets (see "Target selection") |
 | `node` | Kind of the next sibling to select: `element` (default), `text`, `cdata` or `comment` |
 | `attribute` | Attribute name(s) on the selected element(s). May be repeated |
+| `recompute-xpath`, `recompute-value` | After the mutation, write the string value of `recompute-value` to the elements or attributes `recompute-xpath` selects (see [Recomputed values](#recomputed-values)). May be repeated: the n-th `recompute-xpath` pairs with the n-th `recompute-value` |
 | `variants` | Only create the variant of this name, e.g. `variants="count 0"` - the names the mutator gives its variants, as listed in the [[Report]]. May be repeated, one name per key (names may contain commas). A name the mutator does not create is an error. The [Schematron coverage](Schema-Coverage#schematron-coverage) uses it to put claims on single variants |
 | `schema-valid`, `schema-invalid` | Expected XML Schema validation result of all variants (see [[Expectations and Validation]]) |
 | `schematron-valid`, `schematron-invalid` | Schematron rule IDs, separated by whitespace, that must not fire / must fire, e.g. `schematron-invalid="BR-DE-5 BR-DE-6"` |
@@ -139,6 +140,39 @@ Some keys reference files, e.g. `genericode` of the [`enumeration`](Mutators-Val
 * Random values (of `length`, `reorder`, `enumeration`, `attribute-order` and `pattern`) are created with a seeded random
   generator, so repeated runs create the same documents. The seed is the one set by the caller, else the `seed`
   of the document declaration, else 0.
+
+## Recomputed values
+
+Arithmetic rules relate several values: a total is the sum of the line amounts. A plain change of one amount
+breaks the rule - that document shows that the rule fires. The document where the rule must *not* fire needs the
+total recomputed from the changed amount. `recompute-xpath` and `recompute-value` do that after the mutation:
+
+```xml
+<cac:InvoiceLine>
+  <?xmlperm mutator="values" values="1500.00"
+    recompute-xpath="../cac:LegalMonetaryTotal/cbc:LineExtensionAmount"
+    recompute-value="sum(../cac:InvoiceLine/cbc:LineExtensionAmount)"
+    recompute-xpath="../cac:LegalMonetaryTotal/cbc:TaxExclusiveAmount"
+    recompute-value="../cac:LegalMonetaryTotal/cbc:LineExtensionAmount"
+    schema-valid schematron-valid="BR-CO-10 BR-CO-13" schematron-invalid="BR-CO-15"?>
+  <cbc:LineExtensionAmount currencyID="DKK">1000.00</cbc:LineExtensionAmount>
+```
+
+* Both expressions are evaluated on the mutated document with the parent of the declaration as context node, like
+  `xpath`, in the XPath version of the document (`xpath-version`). The variable `$pi` is not available - the
+  created documents contain no declarations.
+* The string value of `recompute-value` (exactly one item) is written to every element or attribute that
+  `recompute-xpath` selects; an element must not have child elements.
+* The keys may be repeated. The n-th `recompute-xpath` pairs with the n-th `recompute-value`, and the pairs are
+  applied in order, so a later pair sees the values of the earlier ones - in the example the total without VAT is
+  taken from the recomputed sum of the lines.
+* Every variant is recomputed once during the analysis, so an expression that selects nothing or fails is an
+  error of the declaration, with its line. In combine mode the values are recomputed after all variants were
+  applied, in the order of the declarations; an error there stops the generation.
+* The variant name stays the same (so that [`variants`](#common-keys) can select it); the [[Report]] lists the
+  recomputed values per mutation as `recomputed`.
+* With XPath 1.0 numbers are written as XPath writes them (`4500`, not `4500.00`); XPath 3.1 has
+  `xs:decimal` arithmetic, `round-half-to-even` and `format-number` for an exact form.
 
 ## Errors
 

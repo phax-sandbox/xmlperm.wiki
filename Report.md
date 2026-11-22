@@ -1,7 +1,8 @@
 # Report
 
-`generate` writes the report of the run into the output directory: `xmlperm-report.json`,
-`xmlperm-report.xml` or both (`--report-format`). It records the effective settings and what was
+`generate` writes the report of the run into the output directory, `check` into the directory of `--report-dir`:
+`xmlperm-report.json`, `xmlperm-report.xml` or both (`--report-format`). The report of `check` lists documents only if
+they were validated (`--xsd`, `--sch`); their file names are those `generate` would write. It records the effective settings and what was
 created, so that test harnesses can pick the documents and their expectations without parsing the
 declarations again, and so that a run can be reviewed and reproduced afterwards. It contains no
 timestamp, so repeated runs with the same seed create the same report. Excerpt of the JSON form of

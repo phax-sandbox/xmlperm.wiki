@@ -296,3 +296,22 @@ final XmlPermSchematronCoverageResult aResult = new XmlPermSchematronCoverageGen
 for (final SchematronAssertCoverage aAssert : aResult.asserts ())
   System.out.println (aAssert.id () + ": " + aAssert.status ());
 ```
+
+If only the failing documents are needed, not the covered instance with its declarations,
+`XmlPermSchematronMutantGenerator` runs the coverage and the engine in one step. It keeps the schema-valid documents:
+first one per distinct set of rules to fire, then those that only change values within their types. With
+`setMaxMutants` each group is taken evenly spread over the instance, the failing ones first:
+
+```java
+final XmlPermMutantsResult aMutants = new XmlPermSchematronMutantGenerator (aSchema,
+                                                                            List.of ("invoice.xsd"),
+                                                                            List.of (aRules),
+                                                                            aValidator).setMaxMutants (100)
+                                                                                       .generate (Files.readAllBytes (aInput),
+                                                                                                  "plain.xml");
+for (final XmlPermMutant aMutant : aMutants.mutants ())
+  Files.write (Path.of (aMutant.filename ()), aMutant.bytes ());
+```
+
+`schematronRuleIDsToFire ()` of a mutant lists the rules it makes fire (empty for changed values only);
+`failingCount ()` and `otherCount ()` give the numbers before the selection.

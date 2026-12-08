@@ -3,7 +3,7 @@
 v1.0.0 - work in progress
 * Initial version
 * `XmlPermRepeatableElements` (`ph-xmlperm-xsd`): finds the elements the XML Schema allows to repeat often (maxOccurs unbounded or above a limit) and creates documents with one of them repeated by a factor, e.g. for scalability measurements
-* `XmlPermSchematronMutantGenerator`: schema-valid failing variants of an instance (Schematron coverage and generation in one step), optionally limited and evenly spread
+* `XmlPermSchematronMutantGenerator`: schema-valid failing variants of an instance (Schematron coverage and generation in one step), optionally limited and evenly spread; with a limit the memory does not grow with the number of mutants
 * Built against ph-commons 12.9.0, ph-schematron 11.2.1 and phoxtrot 0.6.1
 * The command line client validates the created documents on several threads (`--threads`, default 4): `check` of the EN 16931 example about 2x faster, with the same output
 * Faster reading: one XML parser per thread is reused for the inputs, fragments and the Schematron input instead of a new one per document

@@ -1,6 +1,6 @@
 # Releases
 
-v0.0.1 - work in progress
+v0.0.1 - 2026-12-16
 * Requires at least ph-commons 12.9.2
 * Initial version
 * `XmlPermRepeatableElements` (`ph-xmlperm-xsd`): finds the elements the XML Schema allows to repeat often (maxOccurs unbounded or above a limit) and creates documents with one of them repeated by a factor, e.g. for scalability measurements
